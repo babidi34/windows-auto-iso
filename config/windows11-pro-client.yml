@@ -1,0 +1,41 @@
+windows:
+  image_name: "Windows 11 Pro"
+  install_product_key: "VK7JG-NPHTM-C97JM-9MPGT-3V66T"
+  locale: "fr-FR"
+  keyboard_default: "en-US"
+  keyboard_alternatives:
+    - "fr-FR"
+  timezone: "Romance Standard Time"
+  hostname_prefix: "REFURB"
+
+install:
+  disk_number: 0
+  wipe_disk: true
+  partition_layout: "uefi_gpt"
+  install_to_partition: 3
+
+user:
+  name: "atelier"
+  full_name: "Atelier"
+  description: "Compte atelier temporaire"
+  password: ""
+  admin: true
+  autologon: false
+
+oobe:
+  hide_eula: true
+  hide_online_account: true
+  hide_wireless_setup: false
+  protect_pc: 3
+
+postinstall:
+  enabled: true
+  sysprep_for_customer: true
+
+confirmation:
+  required_text: "FORMAT"
+  warning_title: "ATTENTION - FORMATAGE DU DISQUE PRINCIPAL"
+  warning_lines:
+    - "Cette ISO va effacer entierement le disque principal du PC."
+    - "Toutes les donnees presentes sur le disque seront perdues."
+    - "Continuer uniquement sur un PC destine au reconditionnement."

@@ -1,0 +1,42 @@
+@echo off
+wpeinit
+cls
+echo ================================================================
+echo {{ confirmation.warning_title }}
+echo ================================================================
+echo.
+{% for line in confirmation.warning_lines %}
+echo {{ line }}
+{% endfor %}
+echo.
+echo Disque cible configure: {{ install.disk_number }}
+echo.
+echo Pour continuer, tapez exactement: {{ confirmation.required_text }}
+echo Pour annuler, fermez cette fenetre ou tapez autre chose.
+echo.
+set /p CONFIRMATION="Confirmation: "
+if /I not "%CONFIRMATION%"=="{{ confirmation.required_text }}" goto abort
+
+set SETUPDRIVE=
+for %%D in (C D E F G H I J K L M N O P Q R S T U V W Y Z) do if exist %%D:\autounattend.xml set SETUPDRIVE=%%D:
+if "%SETUPDRIVE%"=="" goto missingmedia
+
+echo.
+echo Confirmation recue. Demarrage de Windows Setup depuis %SETUPDRIVE% ...
+%SETUPDRIVE%\setup.exe /unattend:%SETUPDRIVE%\autounattend.xml
+goto end
+
+:missingmedia
+echo.
+echo ERREUR: impossible de trouver autounattend.xml sur le media d'installation.
+pause
+wpeutil shutdown
+goto end
+
+:abort
+echo.
+echo Installation annulee. Extinction de la machine.
+pause
+wpeutil shutdown
+
+:end

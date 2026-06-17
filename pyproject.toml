@@ -1,0 +1,16 @@
+[project]
+name = "windows-auto-iso"
+version = "0.1.0"
+description = "Build an unattended Windows 11 Pro ISO for refurbishment workflows"
+requires-python = ">=3.11"
+dependencies = [
+  "jinja2>=3.1",
+  "pyyaml>=6.0",
+]
+
+[project.scripts]
+winiso = "windows_auto_iso.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

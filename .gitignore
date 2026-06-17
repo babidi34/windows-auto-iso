@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Local virtual environments
+/.venv/
+/venv/
+
+# Windows ISO inputs and generated images
+/iso/
+/output/
+/work/
+*.iso
+*.wim
+*.vdi
+*.vbox
+*.vbox-prev
+
+# Local editor and OS files
+.DS_Store
+.idea/
+.vscode/

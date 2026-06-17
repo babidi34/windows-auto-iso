@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<unattend xmlns="urn:schemas-microsoft-com:unattend">
+  <settings pass="windowsPE">
+    <component name="Microsoft-Windows-International-Core-WinPE" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+      <SetupUILanguage>
+        <UILanguage>{{ windows.locale }}</UILanguage>
+      </SetupUILanguage>
+      <InputLocale>{{ windows.keyboard_list }}</InputLocale>
+      <SystemLocale>{{ windows.locale }}</SystemLocale>
+      <UILanguage>{{ windows.locale }}</UILanguage>
+      <UserLocale>{{ windows.locale }}</UserLocale>
+    </component>
+    <component name="Microsoft-Windows-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+      <DiskConfiguration>
+        <Disk wcm:action="add">
+          <DiskID>{{ install.disk_number }}</DiskID>
+          <WillWipeDisk>true</WillWipeDisk>
+          <CreatePartitions>
+            <CreatePartition wcm:action="add">
+              <Order>1</Order>
+              <Type>EFI</Type>
+              <Size>260</Size>
+            </CreatePartition>
+            <CreatePartition wcm:action="add">
+              <Order>2</Order>
+              <Type>MSR</Type>
+              <Size>16</Size>
+            </CreatePartition>
+            <CreatePartition wcm:action="add">
+              <Order>3</Order>
+              <Type>Primary</Type>
+              <Extend>true</Extend>
+            </CreatePartition>
+          </CreatePartitions>
+          <ModifyPartitions>
+            <ModifyPartition wcm:action="add">
+              <Order>1</Order>
+              <PartitionID>1</PartitionID>
+              <Label>System</Label>
+              <Format>FAT32</Format>
+            </ModifyPartition>
+            <ModifyPartition wcm:action="add">
+              <Order>2</Order>
+              <PartitionID>3</PartitionID>
+              <Label>Windows</Label>
+              <Letter>C</Letter>
+              <Format>NTFS</Format>
+            </ModifyPartition>
+          </ModifyPartitions>
+        </Disk>
+        <WillShowUI>OnError</WillShowUI>
+      </DiskConfiguration>
+      <ImageInstall>
+        <OSImage>
+          <InstallFrom>
+            <MetaData wcm:action="add">
+              <Key>/IMAGE/NAME</Key>
+              <Value>{{ windows.image_name }}</Value>
+            </MetaData>
+          </InstallFrom>
+          <InstallTo>
+            <DiskID>{{ install.disk_number }}</DiskID>
+            <PartitionID>{{ install.install_to_partition }}</PartitionID>
+          </InstallTo>
+          <WillShowUI>OnError</WillShowUI>
+        </OSImage>
+      </ImageInstall>
+      <UserData>
+        <AcceptEula>true</AcceptEula>
+        <FullName>{{ user.full_name | default(user.name) }}</FullName>
+        <Organization>Linux-Man Refurb</Organization>
+        <ProductKey>
+          <Key>{{ windows.install_product_key }}</Key>
+          <WillShowUI>Never</WillShowUI>
+        </ProductKey>
+      </UserData>
+    </component>
+  </settings>
+  <settings pass="specialize">
+    <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+      <ComputerName>*</ComputerName>
+      <TimeZone>{{ windows.timezone }}</TimeZone>
+    </component>
+  </settings>
+  <settings pass="oobeSystem">
+    <component name="Microsoft-Windows-International-Core" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+      <InputLocale>{{ windows.keyboard_list }}</InputLocale>
+      <SystemLocale>{{ windows.locale }}</SystemLocale>
+      <UILanguage>{{ windows.locale }}</UILanguage>
+      <UserLocale>{{ windows.locale }}</UserLocale>
+    </component>
+    <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+      <OOBE>
+        <HideEULAPage>{{ 'true' if oobe.hide_eula else 'false' }}</HideEULAPage>
+        <HideOnlineAccountScreens>{{ 'true' if oobe.hide_online_account else 'false' }}</HideOnlineAccountScreens>
+        <HideWirelessSetupInOOBE>{{ 'true' if oobe.hide_wireless_setup else 'false' }}</HideWirelessSetupInOOBE>
+        <ProtectYourPC>{{ oobe.protect_pc }}</ProtectYourPC>
+      </OOBE>
+      <UserAccounts>
+        <LocalAccounts>
+          <LocalAccount wcm:action="add">
+            <Name>{{ user.name }}</Name>
+            <DisplayName>{{ user.full_name | default(user.name) }}</DisplayName>
+            <Description>{{ user.description | default('Compte local') }}</Description>
+            <Group>{{ 'Administrators' if user.admin else 'Users' }}</Group>
+            {% if user.password %}
+            <Password>
+              <Value>{{ user.password }}</Value>
+              <PlainText>true</PlainText>
+            </Password>
+            {% endif %}
+          </LocalAccount>
+        </LocalAccounts>
+      </UserAccounts>
+      {% if user.autologon and user.password %}
+      <AutoLogon>
+        <Enabled>true</Enabled>
+        <Username>{{ user.name }}</Username>
+        <LogonCount>1</LogonCount>
+        <Password>
+          <Value>{{ user.password }}</Value>
+          <PlainText>true</PlainText>
+        </Password>
+      </AutoLogon>
+      {% endif %}
+    </component>
+  </settings>
+</unattend>

@@ -1,0 +1,21 @@
+$ErrorActionPreference = 'Stop'
+
+Write-Host 'Post-install refurb workflow started.'
+
+New-Item -ItemType Directory -Force -Path 'C:\Refurb' | Out-Null
+Set-Content -Path 'C:\Refurb\build-profile.txt' -Value @'
+Image: {{ windows.image_name }}
+InstallProductKey: generic Windows Pro install key, not an activation key
+Locale: {{ windows.locale }}
+KeyboardDefault: {{ windows.keyboard_default }}
+KeyboardAlternatives: {{ windows.keyboard_alternatives | join(', ') }}
+Timezone: {{ windows.timezone }}
+SysprepForCustomer: {{ postinstall.sysprep_for_customer }}
+'@
+
+{% if postinstall.sysprep_for_customer %}
+Write-Host 'Running sysprep for customer OOBE.'
+Start-Process -FilePath "$env:SystemRoot\System32\Sysprep\Sysprep.exe" -ArgumentList '/oobe /generalize /shutdown' -Wait
+{% else %}
+Write-Host 'Sysprep disabled in profile.'
+{% endif %}
