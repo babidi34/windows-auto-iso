@@ -1,5 +1,7 @@
 # Windows Auto ISO
 
+![Windows Auto ISO](assets/windows-iso-auto.png)
+
 Build reproducible, unattended Windows 11 Pro ISO images for PC refurbishment workflows.
 
 This project starts from an official Microsoft Windows ISO, injects a generated `autounattend.xml`, adds a mandatory destructive-action confirmation screen, and rebuilds a bootable ISO that can be tested in VirtualBox before use on real machines.
